@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lenguajes Declarativos: Python (estilo), Prolog y Haskell</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Reveal.js (CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/simple.css" />
+
+    <!-- Code highlight -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/monokai.css" />
+
+    <style>
+      :root { --pad: 26px; }
+      .reveal { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji"; }
+      .reveal .slides section { text-align: left; }
+      .center { text-align: center !important; }
+      .muted { opacity: .75; }
+      .small { font-size: .72em; }
+      .tiny { font-size: .62em; }
+      .tight li { margin: .25em 0; }
+      .spacer { height: 10px; }
+
+      /* Layout helpers */
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+      .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: stretch; }
+
+      /* Card style */
+      .card {
+        border: 1px solid rgba(0,0,0,.12);
+        border-radius: 16px;
+        padding: 16px 18px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.06);
+        background: rgba(255,255,255,.9);
+      }
+      .card h4, .card h3 { margin: 0 0 8px 0; }
+      .pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(0,0,0,.12);
+        background: rgba(0,0,0,.03);
+        font-size: .65em;
+        margin-right: 8px;
+      }
+
+      /* Big statement slide */
+      .big {
+        font-size: 2.0em;
+        line-height: 1.1;
+        margin: 0;
+      }
+      .subbig { font-size: 1.05em; margin-top: 10px; }
+
+      /* Code */
+      pre { border-radius: 16px !important; }
+      pre code { font-size: 0.78em; line-height: 1.25; }
+      .code-compact pre code { font-size: 0.72em; }
+
+      /* Section headers */
+      .section-title {
+        padding: 14px 18px;
+        border-radius: 18px;
+        border: 1px solid rgba(0,0,0,.10);
+        background: linear-gradient(135deg, rgba(0,0,0,.03), rgba(0,0,0,.01));
+      }
+
+      /* Reduce visual fatigue */
+      .reveal h1, .reveal h2, .reveal h3 { letter-spacing: -0.02em; }
+      .reveal h2 { margin-bottom: 10px; }
+      .reveal p { margin: 10px 0; }
+      .reveal ul { margin: 10px 0 0 20px; }
+      .reveal li { margin: .35em 0; }
+
+      /* Nice footer hint */
+      .footer-hint {
+        position: absolute;
+        right: 18px;
+        bottom: 14px;
+        font-size: .55em;
+        opacity: .6;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="reveal">
+      <div class="slides">
+
+        <!-- 0) Portada -->
+        <section class="center">
+          <h2>Lenguajes Declarativos</h2>
+          <p class="muted">Python (estilo declarativo) · Prolog (lógico) · Haskell (funcional)</p>
+          <div class="spacer"></div>
+          <div>
+            <span class="pill">Programación Lógica</span>
+            <span class="pill">Programación Funcional</span>
+            <span class="pill">Qué vs Cómo</span>
+          </div>
+          <p class="small muted" style="margin-top:22px;">
+            Materia: Programación Lógica y Funcional
+          </p>
+          <div class="footer-hint">Navega: → / ↓</div>
+        </section>
+
+        <!-- 1) Idea central -->
+        <section class="center">
+          <p class="big">Declarativo = dices <b>qué</b> quieres</p>
+          <p class="big muted">el sistema decide <b>cómo</b> lograrlo</p>
+          <p class="subbig muted small">Menos pasos manuales · Más intención</p>
+        </section>
+
+        <!-- 2) Declarativo vs Imperativo (visual, ligero) -->
+        <section>
+          <div class="section-title">
+            <h3>1) Declarativo vs Imperativo</h3>
+            <p class="muted small">La diferencia no es “qué tan fácil”, sino el enfoque mental.</p>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="card">
+              <h4>Imperativo</h4>
+              <ul class="tight">
+                <li class="fragment">Controlas <b>pasos</b> y <b>flujo</b></li>
+                <li class="fragment">Usas <b>estado</b> (variables que cambian)</li>
+                <li class="fragment">Ciclos + acumuladores</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h4>Declarativo</h4>
+              <ul class="tight">
+                <li class="fragment">Describes el <b>resultado</b></li>
+                <li class="fragment">Delegas el “cómo” al motor</li>
+                <li class="fragment">Transformaciones / reglas</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3) Micro ejemplo (súper corto) -->
+        <section class="code-compact">
+          <h3>Micro-ejemplo: “pares del 0 al 9”</h3>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="card">
+              <h4>Python (imperativo)</h4>
+              <pre><code class="language-python">res = []
+for x in range(10):
+    if x % 2 == 0:
+        res.append(x)</code></pre>
+              <p class="tiny muted">Pasos explícitos + estado (res va creciendo)</p>
+            </div>
+
+            <div class="card">
+              <h4>Python (más declarativo)</h4>
+              <pre><code class="language-python">res = [x for x in range(10) if x % 2 == 0]</code></pre>
+              <p class="tiny muted">“Quiero la lista con esta condición”</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4) Dos familias -->
+        <section>
+          <div class="section-title">
+            <h3>2) Dos familias del declarativo</h3>
+            <p class="muted small">Tu materia se apoya principalmente en estas dos.</p>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="card">
+              <h4>Funcional (Haskell)</h4>
+              <ul class="tight">
+                <li class="fragment">Modelo: <b>funciones</b> y <b>composición</b></li>
+                <li class="fragment">Más cercano a matemáticas</li>
+                <li class="fragment">Evita mutabilidad</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>Lógico (Prolog)</h4>
+              <ul class="tight">
+                <li class="fragment">Modelo: <b>hechos</b> + <b>reglas</b></li>
+                <li class="fragment">Consultas → el motor infiere</li>
+                <li class="fragment">Búsqueda y backtracking</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sección Haskell -->
+        <section class="center">
+          <div class="section-title">
+            <h2>Haskell</h2>
+            <p class="muted">Declarativo funcional “puro”</p>
+          </div>
+        </section>
+
+        <section>
+          <h3>Haskell: por qué es declarativo</h3>
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="card">
+              <h4>✅ Funciones puras</h4>
+              <p class="small muted">Misma entrada → misma salida</p>
+            </div>
+            <div class="card">
+              <h4>✅ Inmutabilidad</h4>
+              <p class="small muted">No “cambias” valores, creas nuevos</p>
+            </div>
+            <div class="card">
+              <h4>✅ Composición</h4>
+              <p class="small muted">Encadenas transformaciones</p>
+            </div>
+          </div>
+          <p class="small muted" style="margin-top:12px;">
+            (También: tipado fuerte y evaluación perezosa)
+          </p>
+        </section>
+
+        <section class="code-compact">
+          <h3>Ejemplo 1 (Haskell): suma del 1 al 5</h3>
+          <div class="card">
+            <pre><code class="language-haskell">sum [1..5]</code></pre>
+            <p class="small muted">Dices el objetivo. No describes bucles ni acumuladores.</p>
+          </div>
+        </section>
+
+        <section class="code-compact">
+          <h3>Ejemplo 2 (Haskell): pipeline declarativo</h3>
+          <div class="card">
+            <pre><code class="language-haskell">-- Pares del 1 al 10, luego *2, y al final sumar
+sum (map (*2) (filter even [1..10]))</code></pre>
+            <ul class="tight small">
+              <li class="fragment">filter even → selecciona</li>
+              <li class="fragment">map (*2) → transforma</li>
+              <li class="fragment">sum → agrega</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="code-compact">
+          <h3>Ejemplo 3 (Haskell): inmutabilidad (idea)</h3>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="card">
+              <h4>Lo “típico” imperativo</h4>
+              <p class="small muted">“Actualizo una variable”</p>
+            </div>
+            <div class="card">
+              <h4>En Haskell</h4>
+              <pre><code class="language-haskell">x = 5
+y = x + 1  -- x no cambia</code></pre>
+              <p class="tiny muted">Creas nuevos valores, no mutas estado.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sección Prolog -->
+        <section class="center">
+          <div class="section-title">
+            <h2>Prolog</h2>
+            <p class="muted">Programación lógica (declaras conocimiento)</p>
+          </div>
+        </section>
+
+        <section>
+          <h3>Prolog: 3 piezas</h3>
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="card">
+              <h4>Hechos</h4>
+              <p class="small muted">Datos base del mundo</p>
+            </div>
+            <div class="card">
+              <h4>Reglas</h4>
+              <p class="small muted">Relaciones / inferencia</p>
+            </div>
+            <div class="card">
+              <h4>Consultas</h4>
+              <p class="small muted">Preguntas al motor</p>
+            </div>
+          </div>
+
+          <p class="small muted" style="margin-top:12px;">
+            El motor aplica búsqueda + backtracking para encontrar soluciones.
+          </p>
+        </section>
+
+        <section class="code-compact">
+          <h3>Ejemplo 1 (Prolog): familia</h3>
+          <div class="card">
+            <pre><code class="language-prolog">% Hechos
+padre(juan, maria).
+padre(juan, jose).
+
+% Regla
+hermanos(X, Y) :-
+  padre(P, X),
+  padre(P, Y),
+  X \= Y.
+
+% Consulta:
+% ?- hermanos(maria, jose).</code></pre>
+            <p class="tiny muted">Tú declaras la relación. Prolog “resuelve” si se cumple.</p>
+          </div>
+        </section>
+
+        <section class="code-compact">
+          <h3>Ejemplo 2 (Prolog): rutas (búsqueda)</h3>
+          <div class="card">
+            <pre><code class="language-prolog">% Grafo
+camino(a, b).
+camino(b, c).
+camino(c, d).
+camino(a, d).
+
+% Regla de alcanzabilidad
+alcanza(X, Y) :- camino(X, Y).
+alcanza(X, Y) :- camino(X, Z), alcanza(Z, Y).
+
+% Consulta:
+% ?- alcanza(a, c).
+% ?- alcanza(a, Y).   % devuelve múltiples soluciones</code></pre>
+            <p class="tiny muted">Prolog puede listar varias respuestas (backtracking).</p>
+          </div>
+        </section>
+
+        <section>
+          <h3>¿Qué hace a Prolog “declarativo”?</h3>
+          <div class="card">
+            <ul class="tight">
+              <li class="fragment">No escribes el algoritmo de búsqueda explícitamente</li>
+              <li class="fragment">Declaras relaciones y dejas que el motor encuentre soluciones</li>
+              <li class="fragment">El “cómo” depende del motor (unificación, backtracking)</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Sección Python -->
+        <section class="center">
+          <div class="section-title">
+            <h2>Python</h2>
+            <p class="muted">No es declarativo “puro”, pero permite estilo declarativo</p>
+          </div>
+        </section>
+
+        <section>
+          <h3>Python: idea clave para tu exposición</h3>
+          <div class="card">
+            <p class="big" style="font-size:1.4em; margin: 0;">
+              Python es <b>multiparadigma</b>
+            </p>
+            <p class="muted" style="margin-top:10px;">
+              Puedes escribirlo imperativo… o usar construcciones más declarativas.
+            </p>
+          </div>
+
+          <div class="grid-3" style="margin-top:14px;">
+            <div class="card"><h4>Comprensiones</h4><p class="small muted">listas/dicts/set</p></div>
+            <div class="card"><h4>Funciones</h4><p class="small muted">map · filter · reduce</p></div>
+            <div class="card"><h4>Expresiones</h4><p class="small muted">pipelines simples</p></div>
+          </div>
+        </section>
+
+        <section class="code-compact">
+          <h3>Ejemplo 1 (Python): declarando transformación</h3>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="card">
+              <h4>Comprensión</h4>
+              <pre><code class="language-python"># cuadrados de pares del 0 al 9
+res = [x*x for x in range(10) if x % 2 == 0]</code></pre>
+            </div>
+            <div class="card">
+              <h4>map/filter</h4>
+              <pre><code class="language-python">res = list(map(
+  lambda x: x*x,
+  filter(lambda x: x % 2 == 0, range(10))
+))</code></pre>
+            </div>
+          </div>
+          <p class="tiny muted">En ambos: describes el resultado como composición de operaciones.</p>
+        </section>
+
+        <section class="code-compact">
+          <h3>Ejemplo 2 (Python): “reduce” (agregación)</h3>
+          <div class="card">
+            <pre><code class="language-python">from functools import reduce
+
+nums = [1, 2, 3, 4, 5]
+suma = reduce(lambda acc, x: acc + x, nums, 0)</code></pre>
+            <p class="tiny muted">Idea funcional: acumulación sin escribir un for explícito.</p>
+          </div>
+        </section>
+
+        <!-- Comparación ligera -->
+        <section>
+          <div class="section-title">
+            <h3>Comparación (sin saturar)</h3>
+            <p class="muted small">Una frase por lenguaje.</p>
+          </div>
+
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="card">
+              <h4>Haskell</h4>
+              <p class="small muted">Declaras <b>transformaciones</b> con funciones puras.</p>
+              <p class="tiny muted">Ideal: composición + inmutabilidad.</p>
+            </div>
+            <div class="card">
+              <h4>Prolog</h4>
+              <p class="small muted">Declaras <b>conocimiento</b> (hechos/reglas) y consultas.</p>
+              <p class="tiny muted">Ideal: inferencia + múltiples soluciones.</p>
+            </div>
+            <div class="card">
+              <h4>Python</h4>
+              <p class="small muted">Lenguaje general; puedes adoptar <b>estilo declarativo</b>.</p>
+              <p class="tiny muted">Ideal: practicidad + mix de paradigmas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cuándo usar -->
+        <section>
+          <h3>¿Cuándo conviene cada uno?</h3>
+          <div class="grid-2" style="margin-top:12px;">
+            <div class="card">
+              <h4>Haskell</h4>
+              <ul class="tight small">
+                <li class="fragment">Transformaciones complejas de datos</li>
+                <li class="fragment">Código que quieres razonar con facilidad</li>
+                <li class="fragment">Evitar efectos secundarios</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>Prolog</h4>
+              <ul class="tight small">
+                <li class="fragment">Reglas, restricciones, relaciones</li>
+                <li class="fragment">Sistemas expertos, búsqueda de soluciones</li>
+                <li class="fragment">Consultas con múltiples respuestas</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h4>Python (estilo declarativo)</h4>
+            <ul class="tight small">
+              <li class="fragment">Prototipado rápido con expresividad</li>
+              <li class="fragment">List/dict comprehensions, pipelines simples</li>
+              <li class="fragment">Cuando necesitas integración y ecosistema</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Cierre -->
+        <section class="center">
+          <p class="big">Cierre</p>
+          <p class="subbig muted">
+            Declarativo es una forma de pensar: <b>intención</b> primero, <b>procedimiento</b> después.
+          </p>
+          <div class="spacer"></div>
+          <p>
+            <span class="pill">Haskell: funciones</span>
+            <span class="pill">Prolog: reglas</span>
+            <span class="pill">Python: estilo</span>
+          </p>
+        </section>
+
+        <!-- Preguntas -->
+        <section class="center">
+          <h2>Preguntas</h2>
+          <p class="muted">Gracias 👋</p>
+          <p class="small muted">Tip: si te preguntan “por qué Python”, responde: “no es declarativo puro, pero soporta estilos declarativos”.</p>
+        </section>
+
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/highlight.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+
+    <script>
+      Reveal.initialize({
+        hash: true,
+        slideNumber: true,
+        transition: "slide",
+        backgroundTransition: "fade",
+        plugins: [ RevealHighlight, RevealNotes ],
+        width: 1100,
+        margin: 0.06
+      });
+    </script>
+  </body>
+</html>
